@@ -1,6 +1,6 @@
 # Emma is the GOAT!
 
-Prints **"Emma is the GOAT!"** in big bold letters on the Epson printer every day at 11:00 AM.
+Prints **"Emma is the GOAT!"** in big bold letters on the Epson receipt printer (POS) every day at 11:00 AM.
 
 ## Install
 1. Download [`EmmaGOAT.bat`](EmmaGOAT.bat) (click it, then the download button).
@@ -13,6 +13,7 @@ No admin rights needed. It runs as your Windows user, so the PC has to be on and
 Double-click **Remove Emma GOAT printer** on the desktop. Running `EmmaGOAT.bat` again also offers **R = remove**.
 
 ## Details
-- Uses an Epson printer if one is installed, otherwise the default printer.
+- Sends ESC/POS commands straight to the Epson (TM-series) printer: centred, bold, double size, then feed + cut. If that fails it falls back to a normal short print job. It never prints to a non-Epson printer.
 - Files: `%LOCALAPPDATA%\EmmaGOAT\` (a copy of the script + `log.txt`). Task Scheduler entry: `EmmaIsTheGOAT`.
 - To change the message or time, edit `$Message` / `$PrintAt` at the top of the PowerShell part, then run it again.
+- If the POS software holds the printer open, the 11:00 print can wait in the queue or fail. `log.txt` will show which.
