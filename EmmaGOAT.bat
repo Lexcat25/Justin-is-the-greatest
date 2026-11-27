@@ -20,9 +20,10 @@ $AppDir   = Join-Path $env:LOCALAPPDATA 'EmmaGOAT'
 $AppFile  = Join-Path $AppDir 'EmmaGOAT.ps1'
 $LogFile  = Join-Path $AppDir 'log.txt'
 $Shortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Remove Emma GOAT printer.lnk'
-# Print-now hotkey. Windows only honours .lnk hotkeys for Desktop / Start Menu shortcuts,
-# so this one lives in the Start Menu (no extra desktop icon).
-$Hotkey   = 'CTRL+ALT+G'          # shown to the user; the listener below uses Ctrl+Alt+G
+# Print-now hotkey: handled by the background listener (Start-HotkeyListener), NOT by a
+# shortcut's "Shortcut key" box, which stops working while the POS program has the screen.
+# To change the keys, edit the mods/vk numbers in EmmaHotkey.Register() below.
+$Hotkey   = 'Ctrl+Alt+G'
 $HotkeyTask = 'EmmaIsTheGOAT-Hotkey'
 $StartupLnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'Emma GOAT hotkey.lnk'
 $PrintLnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'Print Emma is the GOAT.lnk'
@@ -207,24 +208,30 @@ function Install-Emma {
     try {
         $hkAction   = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $hkArgs
         $hkTrigger  = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
-        # Also retry every 5 min for the rest of the session. If the listener is still
-        # alive, MultipleInstances=IgnoreNew below just skips the retry (no duplicate
-        # process, no double hotkey registration). If it ever died, this relaunches it
-        # without waiting for the next sign-in. '' duration = repeat indefinitely.
-        $hkTrigger.Repetition.Interval = 'PT5M'
-        $hkTrigger.Repetition.Duration = ''
+        # Also retry every 5 min for the rest of the session, so a listener that died comes
+        # back without waiting for the next sign-in. A still-running listener is unaffected
+        # (IgnoreNew, and the mutex makes any extra copy exit at once). An -AtLogOn trigger
+        # has NO Repetition object of its own (setting .Interval on it throws), so borrow
+        # one from a -Once trigger. Its own try: if this fails we still want the task.
+        try {
+            $hkTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 5)).Repetition
+        } catch {
+            Write-Log "Hotkey 5-minute retry not set: $($_.Exception.Message)"
+        }
         $hkSettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
         Register-ScheduledTask -TaskName $HotkeyTask -Action $hkAction -Trigger $hkTrigger -Settings $hkSettings `
             -Description 'Listens for Ctrl+Alt+G to print Emma is the GOAT.' -Force -ErrorAction Stop | Out-Null
     } catch {
         # Some PCs only let admins make sign-in tasks; fall back to the Startup folder.
+        Write-Log "Sign-in task failed: $($_.Exception.Message)"
         $sl = $ws.CreateShortcut($StartupLnk)
         $sl.TargetPath = 'powershell.exe'
         $sl.Arguments = $hkArgs
         $sl.WindowStyle = 7
         $sl.Save()
-        Write-Log 'Sign-in task not allowed; hotkey starts from the Startup folder instead.'
+        Write-Log 'Hotkey will start from the Startup folder instead.'
     }
+    Start-Sleep -Seconds 1   # let a just-stopped listener release its mutex first
     Start-Process powershell.exe -ArgumentList $hkArgs -WindowStyle Hidden
 
     Write-Log 'Installed.'

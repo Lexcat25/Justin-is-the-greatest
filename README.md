@@ -8,7 +8,7 @@ Prints **"Emma is the GOAT!"** in big bold letters on the Epson receipt printer 
 3. Say `y` to print a test page.
 
 ## Print it any time
-Press **Ctrl+Alt+G** (or Start menu → *Print Emma is the GOAT*). To change the keys: right-click that Start menu entry → Open file location → Properties → Shortcut key, or edit `$Hotkey` at the top of the script.
+Press **Ctrl+Alt+G**, even while the POS program is open (or use Start menu → *Print Emma is the GOAT*). A small hidden PowerShell process listens for the keys while you're signed in (about 50–80 MB of RAM, no CPU while idle). Don't add a "Shortcut key" to the Start menu entry: on the desktop it would print twice.
 
 Already installed an older version? Run `EmmaGOAT.bat` again and pick **U** to update.
 
