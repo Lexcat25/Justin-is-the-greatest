@@ -7,6 +7,11 @@ Prints **"Emma is the GOAT!"** in big bold letters on the Epson receipt printer 
 2. Double-click it. If Windows shows a blue "Windows protected your PC" box, click **More info → Run anyway**.
 3. Say `y` to print a test page.
 
+## Print it any time
+Press **Ctrl+Alt+G** (or Start menu → *Print Emma is the GOAT*). To change the keys: right-click that Start menu entry → Open file location → Properties → Shortcut key, or edit `$Hotkey` at the top of the script.
+
+Already installed an older version? Run `EmmaGOAT.bat` again and pick **U** to update.
+
 No admin rights needed. It runs as your Windows user, so the PC has to be on and you have to be signed in at 11:00.
 
 ## Remove

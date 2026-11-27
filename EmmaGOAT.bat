@@ -20,6 +20,10 @@ $AppDir   = Join-Path $env:LOCALAPPDATA 'EmmaGOAT'
 $AppFile  = Join-Path $AppDir 'EmmaGOAT.ps1'
 $LogFile  = Join-Path $AppDir 'log.txt'
 $Shortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Remove Emma GOAT printer.lnk'
+# Print-now hotkey. Windows only honours .lnk hotkeys for Desktop / Start Menu shortcuts,
+# so this one lives in the Start Menu (no extra desktop icon).
+$Hotkey   = 'CTRL+ALT+G'
+$PrintLnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'Print Emma is the GOAT.lnk'
 
 function Write-Log($text) {
     if (Test-Path $AppDir) { Add-Content -LiteralPath $LogFile -Value ("{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $text) }
@@ -132,11 +136,21 @@ function Install-Emma {
     $lnk.Description = 'Removes the Emma is the GOAT daily print'
     $lnk.Save()
 
+    $pl = $ws.CreateShortcut($PrintLnk)
+    $pl.TargetPath = 'powershell.exe'
+    $pl.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$AppFile`" print"
+    $pl.IconLocation = 'shell32.dll,16'
+    $pl.Description = 'Print Emma is the GOAT now'
+    $pl.Hotkey = $Hotkey
+    $pl.WindowStyle = 7
+    $pl.Save()
+
     Write-Log 'Installed.'
     $p = Find-Printer
     Write-Host ''
     Write-Host "Installed! '$Message' will print every day at $PrintAt."
     if ($p) { Write-Host "Printer: $p" } else { Write-Host 'Warning: no Epson printer found right now. Installed printers:'; Get-CimInstance Win32_Printer | ForEach-Object { Write-Host "  $($_.Name)" } }
+    Write-Host "Print it any time: press $Hotkey (or Start menu > Print Emma is the GOAT)."
     Write-Host 'To remove it: double-click "Remove Emma GOAT printer" on the desktop.'
     if ((Read-Host 'Print a test page now? (y/n)') -match '^y') { Send-Print }
 }
@@ -144,6 +158,7 @@ function Install-Emma {
 function Uninstall-Emma {
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $Shortcut -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $PrintLnk -Force -ErrorAction SilentlyContinue
     Set-Location $env:TEMP
     Remove-Item -LiteralPath $AppDir -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host 'Removed. Emma will no longer be printed daily (she is still the GOAT).'
@@ -158,9 +173,9 @@ switch ($mode.ToLower()) {
     default {
         if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
             Write-Host 'Emma GOAT printer is already installed.'
-            Write-Host '  R = remove it    T = print a test page    anything else = quit'
+            Write-Host '  U = update to this version    R = remove it    T = print a test page    anything else = quit'
             $c = Read-Host 'Choice'
-            if ($c -match '^r') { Uninstall-Emma } elseif ($c -match '^t') { Send-Print }
+            if ($c -match '^u') { Install-Emma } elseif ($c -match '^r') { Uninstall-Emma } elseif ($c -match '^t') { Send-Print }
         } else {
             Install-Emma
         }
