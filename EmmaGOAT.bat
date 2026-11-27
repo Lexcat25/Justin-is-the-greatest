@@ -22,7 +22,9 @@ $LogFile  = Join-Path $AppDir 'log.txt'
 $Shortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Remove Emma GOAT printer.lnk'
 # Print-now hotkey. Windows only honours .lnk hotkeys for Desktop / Start Menu shortcuts,
 # so this one lives in the Start Menu (no extra desktop icon).
-$Hotkey   = 'CTRL+ALT+G'
+$Hotkey   = 'CTRL+ALT+G'          # shown to the user; the listener below uses Ctrl+Alt+G
+$HotkeyTask = 'EmmaIsTheGOAT-Hotkey'
+$StartupLnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'Emma GOAT hotkey.lnk'
 $PrintLnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'Print Emma is the GOAT.lnk'
 
 function Write-Log($text) {
@@ -118,6 +120,61 @@ function Send-Print {
     }
 }
 
+$HotkeyCode = @"
+using System;
+using System.Runtime.InteropServices;
+public static class EmmaHotkey {
+    [StructLayout(LayoutKind.Sequential)]
+    struct MSG { public IntPtr hwnd; public uint message; public IntPtr wParam; public IntPtr lParam; public uint time; public int x; public int y; }
+    [DllImport("user32.dll", SetLastError = true)] static extern bool RegisterHotKey(IntPtr h, int id, uint mods, uint vk);
+    [DllImport("user32.dll", SetLastError = true)] static extern bool UnregisterHotKey(IntPtr h, int id);
+    [DllImport("user32.dll")] static extern int GetMessage(out MSG m, IntPtr h, uint min, uint max);
+    // Ctrl (2) + Alt (1) + no auto-repeat (0x4000), key G (0x47)
+    public static bool Register() { return RegisterHotKey(IntPtr.Zero, 1, 0x4003, 0x47); }
+    public static void Unregister() { UnregisterHotKey(IntPtr.Zero, 1); }
+    public static int LastError() { return Marshal.GetLastWin32Error(); }
+    public static bool Wait() {
+        MSG m;
+        while (GetMessage(out m, IntPtr.Zero, 0, 0) > 0) { if (m.message == 0x0312) return true; }
+        return false;
+    }
+}
+"@
+
+# Runs in the background for as long as the user is signed in. Uses Windows'
+# RegisterHotKey, which works even when the POS program has the screen
+# (shortcut-file hotkeys only work while Explorer has the screen).
+function Start-HotkeyListener {
+    $created = $false
+    $mutex = New-Object System.Threading.Mutex($false, 'Local\EmmaGOATHotkey', [ref]$created)
+    if (-not $created) { return }   # already running
+    Add-Type -TypeDefinition $HotkeyCode
+    if (-not [EmmaHotkey]::Register()) {
+        Write-Log "Hotkey Ctrl+Alt+G could not be registered (error $([EmmaHotkey]::LastError())). Another program may already use it."
+        $mutex.Dispose()
+        return
+    }
+    Write-Log 'Hotkey listener started (Ctrl+Alt+G).'
+    try {
+        while ([EmmaHotkey]::Wait()) {
+            try { Send-Print } catch { Write-Log "Hotkey print failed: $($_.Exception.Message)" }
+        }
+    } finally {
+        # Only reached if Wait() legitimately returns false (practically never) or an
+        # unhandled exception escapes the loop. Releases the OS-level hotkey + mutex
+        # cleanly instead of relying solely on process-exit teardown.
+        [EmmaHotkey]::Unregister()
+        $mutex.Dispose()
+        Write-Log 'Hotkey listener stopped.'
+    }
+}
+
+function Stop-HotkeyListener {
+    Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like '*EmmaGOAT.ps1*hotkey*' } |
+        ForEach-Object { Invoke-CimMethod -InputObject $_ -MethodName Terminate | Out-Null }
+}
+
 function Install-Emma {
     New-Item -ItemType Directory -Force -Path $AppDir | Out-Null
     [IO.File]::WriteAllText($AppFile, [IO.File]::ReadAllText($env:EMMA_SELF))
@@ -141,9 +198,34 @@ function Install-Emma {
     $pl.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$AppFile`" print"
     $pl.IconLocation = 'shell32.dll,16'
     $pl.Description = 'Print Emma is the GOAT now'
-    $pl.Hotkey = $Hotkey
     $pl.WindowStyle = 7
     $pl.Save()
+
+    # Hotkey listener: start at every sign-in, and right now.
+    Stop-HotkeyListener
+    $hkArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$AppFile`" hotkey"
+    try {
+        $hkAction   = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $hkArgs
+        $hkTrigger  = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
+        # Also retry every 5 min for the rest of the session. If the listener is still
+        # alive, MultipleInstances=IgnoreNew below just skips the retry (no duplicate
+        # process, no double hotkey registration). If it ever died, this relaunches it
+        # without waiting for the next sign-in. '' duration = repeat indefinitely.
+        $hkTrigger.Repetition.Interval = 'PT5M'
+        $hkTrigger.Repetition.Duration = ''
+        $hkSettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+        Register-ScheduledTask -TaskName $HotkeyTask -Action $hkAction -Trigger $hkTrigger -Settings $hkSettings `
+            -Description 'Listens for Ctrl+Alt+G to print Emma is the GOAT.' -Force -ErrorAction Stop | Out-Null
+    } catch {
+        # Some PCs only let admins make sign-in tasks; fall back to the Startup folder.
+        $sl = $ws.CreateShortcut($StartupLnk)
+        $sl.TargetPath = 'powershell.exe'
+        $sl.Arguments = $hkArgs
+        $sl.WindowStyle = 7
+        $sl.Save()
+        Write-Log 'Sign-in task not allowed; hotkey starts from the Startup folder instead.'
+    }
+    Start-Process powershell.exe -ArgumentList $hkArgs -WindowStyle Hidden
 
     Write-Log 'Installed.'
     $p = Find-Printer
@@ -157,6 +239,9 @@ function Install-Emma {
 
 function Uninstall-Emma {
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
+    Unregister-ScheduledTask -TaskName $HotkeyTask -Confirm:$false -ErrorAction SilentlyContinue
+    Stop-HotkeyListener
+    Remove-Item -LiteralPath $StartupLnk -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $Shortcut -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $PrintLnk -Force -ErrorAction SilentlyContinue
     Set-Location $env:TEMP
@@ -168,6 +253,7 @@ function Uninstall-Emma {
 $mode = if ($args.Count -gt 0) { [string]$args[0] } else { [string]$env:EMMA_MODE }
 switch ($mode.ToLower()) {
     'print'     { Send-Print; break }
+    'hotkey'    { Start-HotkeyListener; break }
     'uninstall' { Uninstall-Emma; break }
     'install'   { Install-Emma; break }
     default {
