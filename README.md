@@ -34,7 +34,7 @@ The Gattitown logo prints at the top. Each game gets a square box (drawn with bo
 2. Type the report web address, then paste the **read key**. Both are stored only on this PC (the key encrypted for this Windows user).
 3. Say `y` to print it now.
 
-Print it again any time with **Print games turned off** on the desktop. Run the file again to update (**U**, which can keep the saved address and key) or remove (**R**).
+Print it again any time with **Print games turned off** on the desktop. Run the file again for the menu: **P** print now, **U** update from GitHub (downloads the newest version and keeps the address and key), **K** change the address or key, **R** remove.
 
 ## If the report is late
 It checks every 5 minutes. After 30 minutes it prints **NO GAME REPORT** (that does *not* mean no games are off),

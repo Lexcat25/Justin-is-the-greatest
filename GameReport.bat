@@ -20,6 +20,7 @@ $RetryEvery  = 5     # minutes between checks
 $Width       = 42    # characters per line (80 mm paper)
 
 $TaskName = 'GattiGamesReport'
+$UpdateUrl = 'https://raw.githubusercontent.com/Lexcat25/Justin-is-the-greatest/main/GameReport.bat'
 $AppDir   = Join-Path $env:LOCALAPPDATA 'GattiGames'
 $AppFile  = Join-Path $AppDir 'GameReport.ps1'
 $Config   = Join-Path $AppDir 'config.json'
@@ -478,6 +479,37 @@ function Install-Report {
     if ((Read-Host 'Print it now as a test? (y/n)') -match '^y') { Invoke-PrintNow }
 }
 
+# Fetch the newest GameReport.bat from GitHub and swap it in (the installed copy the
+# 8:00 task runs, and the .bat that was double-clicked). The address and key stay.
+# NOTE: never change the batch lines at the top of this file. cmd keeps reading the
+# .bat after PowerShell exits, so replacing it mid-run is only safe while they match.
+function Update-FromGitHub {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    Write-Host 'Checking GitHub for a newer version...'
+    try {
+        $bytes = (Invoke-WebRequest -Uri ($UpdateUrl + '?t=' + [DateTime]::UtcNow.Ticks) -UseBasicParsing -TimeoutSec 30).Content
+        if ($bytes -is [string]) { $bytes = [Text.Encoding]::UTF8.GetBytes($bytes) }
+    } catch { Write-Host "Could not download the update: $($_.Exception.Message)"; return }
+    $new = [Text.Encoding]::UTF8.GetString($bytes)
+    $errs = $null
+    [void][System.Management.Automation.Language.Parser]::ParseInput($new, [ref]$null, [ref]$errs)
+    if (-not $new.StartsWith('<# :') -or $new -notmatch "TaskName = 'GattiGamesReport'" -or $errs.Count) {
+        Write-Host 'The download does not look like a working GameReport.bat. Nothing was changed.'
+        return
+    }
+    $old = if (Test-Path $AppFile) { [IO.File]::ReadAllBytes($AppFile) } else { @() }
+    if ([Convert]::ToBase64String($old) -eq [Convert]::ToBase64String($bytes)) { Write-Host 'Already up to date.'; return }
+    [IO.File]::WriteAllBytes($AppFile, $bytes)
+    if ($env:GAMES_SELF -and (Test-Path $env:GAMES_SELF) -and ($env:GAMES_SELF -ne $AppFile)) {
+        try { [IO.File]::WriteAllBytes($env:GAMES_SELF, $bytes) } catch { Write-Host "Note: could not update $env:GAMES_SELF itself." }
+    }
+    Write-Log 'Updated from GitHub.'
+    Write-Host 'Updated. The 8:00 print uses the new version from now on.'
+    if ((Read-Host 'Print it now to check? (y/n)') -match '^y') {
+        Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$AppFile`" print" -Wait
+    }
+}
+
 function Uninstall-Report {
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $PrintLnk -Force -ErrorAction SilentlyContinue
@@ -490,15 +522,23 @@ $mode = if ($args.Count -gt 0) { [string]$args[0] } else { [string]$env:GAMES_MO
 switch ($mode.ToLower()) {
     'daily'     { Invoke-Daily; break }
     'print'     { Invoke-PrintNow; break }
+    'update'    { Update-FromGitHub; break }
     'uninstall' { Uninstall-Report; break }
     'install'   { Install-Report; break }
     'load'      { break }   # for tests: define the functions only
     default {
         if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
             Write-Host 'The game report is already set up.'
-            Write-Host '  P = print now    U = update / change address or key    R = remove it    anything else = quit'
+            Write-Host '  P = print now'
+            Write-Host '  U = update from GitHub'
+            Write-Host '  K = change web address or key'
+            Write-Host '  R = remove it'
+            Write-Host '  anything else = quit'
             $c = Read-Host 'Choice'
-            if ($c -match '^p') { Invoke-PrintNow } elseif ($c -match '^u') { Install-Report } elseif ($c -match '^r') { Uninstall-Report }
+            if ($c -match '^p') { Invoke-PrintNow }
+            elseif ($c -match '^u') { Update-FromGitHub }
+            elseif ($c -match '^k') { Install-Report }
+            elseif ($c -match '^r') { Uninstall-Report }
         } else {
             Install-Report
         }
