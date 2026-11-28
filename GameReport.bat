@@ -79,7 +79,31 @@ $Cheers = @(
 
 function Get-Cheer([datetime]$day) { return $Cheers[$day.DayOfYear % $Cheers.Count] }
 
-function New-ReportSlip($report, [datetime]$day) {
+# Tuesday recap: every game still off, longest first, with its work order status.
+function Get-RecapLines($report) {
+    $lines = @()
+    $off = @($report.still_off | Where-Object { $_ })
+    $lines += ''
+    $lines += "{HEAD} ALL GAMES STILL OFF ($($off.Count)) "
+    $lines += ''
+    if ($off.Count -eq 0) { $lines += Split-Lines 'Every game is up and running!' $Width ''; return $lines }
+    foreach ($g in $off) {
+        $tag = if ($g.days -eq 1) { '1 day' } else { "$($g.days) days" }
+        $name = @(Split-Lines $g.name ($Width - $tag.Length - 2) '')
+        $name[0] = $name[0].PadRight($Width - $tag.Length) + $tag
+        $lines += $name
+        $wo = if ($g.wo) { "WO $($g.wo): " } else { '' }
+        $lines += Split-Lines ($wo + $g.status) $Width '  '
+        if ($g.parts) { $lines += Split-Lines ('Part ' + $g.parts) $Width '  ' }
+        if ($g.note)  { $lines += Split-Lines ('Note: ' + $g.note) $Width '  ' }
+        $lines += ''
+    }
+    return $lines
+}
+
+function Test-RecapDay([datetime]$day) { return $day.AddDays(1).DayOfWeek -eq [DayOfWeek]::Tuesday }
+
+function New-ReportSlip($report, [datetime]$day, [switch]$Recap) {
     $lines = @()
     $games = @($report.games)
     if ($games.Count -eq 0) {
@@ -101,6 +125,10 @@ function New-ReportSlip($report, [datetime]$day) {
         }
         $noun = if ($games.Count -eq 1) { 'game' } else { 'games' }
         $footer = @("$($games.Count) $noun to fix", (Get-Cheer $day))
+    }
+    if ($Recap -or (Test-RecapDay $day)) {
+        $lines += Get-RecapLines $report
+        $footer = @($footer | Where-Object { $_ -ne '*** PERFECT DAY ***' }) + "$(@($report.still_off | Where-Object { $_ }).Count) still off in total"
     }
     return @{ Title = 'GAMES TURNED OFF'; Day = (Format-Day $day); Lines = $lines; Footer = $footer }
 }
@@ -344,6 +372,10 @@ function Get-ReceiptBytes($slip) {
             # Line spacing = font height (24 dots) so the box's two halves join up.
             $b.AddRange([byte[]](0x1B,0x33,24,0xDA,0xC4,0xC4,0xBF,0x20))   # top of box
             & $text $l.Substring(6)
+        } elseif ($l.StartsWith('{HEAD}')) {
+            $b.AddRange([byte[]](0x1B,0x61,0x01,0x1B,0x45,0x01,0x1D,0x42,0x01))  # centre, bold, white on black
+            & $text $l.Substring(6)
+            $b.AddRange([byte[]](0x1D,0x42,0x00,0x1B,0x45,0x00,0x1B,0x61,0x00))
         } elseif ($l.StartsWith('{BOX2}')) {
             $b.AddRange([byte[]](0xC0,0xC4,0xC4,0xD9,0x20))                # bottom of box
             & $text $l.Substring(6)
@@ -408,12 +440,12 @@ function Invoke-Daily {
     }
 }
 
-# "Print now": one try, and say what happened.
-function Invoke-PrintNow {
+# "Print now": one try, and say what happened. -Recap adds the still-off list any day.
+function Invoke-PrintNow([switch]$Recap) {
     $day = (Get-Date).Date.AddDays(-1)
     try { $result = Get-Report (Get-Settings) $day }
     catch { $result = @{ Status = 'error'; Detail = "Settings problem: $($_.Exception.Message)" } }
-    if ($result.Status -eq 'ok') { [void](Send-Slip (New-ReportSlip $result.Report $day)) }
+    if ($result.Status -eq 'ok') { [void](Send-Slip (New-ReportSlip $result.Report $day -Recap:$Recap)) }
     else {
         Write-Log "Print now ($($result.Status)): $($result.Detail)"
         Write-Host "Nothing to print: $($result.Detail)"
@@ -522,6 +554,7 @@ $mode = if ($args.Count -gt 0) { [string]$args[0] } else { [string]$env:GAMES_MO
 switch ($mode.ToLower()) {
     'daily'     { Invoke-Daily; break }
     'print'     { Invoke-PrintNow; break }
+    'recap'     { Invoke-PrintNow -Recap; break }
     'update'    { Update-FromGitHub; break }
     'uninstall' { Uninstall-Report; break }
     'install'   { Install-Report; break }
@@ -530,12 +563,14 @@ switch ($mode.ToLower()) {
         if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
             Write-Host 'The game report is already set up.'
             Write-Host '  P = print now'
+            Write-Host '  T = print now with the still-off recap (prints by itself on Tuesdays)'
             Write-Host '  U = update from GitHub'
             Write-Host '  K = change web address or key'
             Write-Host '  R = remove it'
             Write-Host '  anything else = quit'
             $c = Read-Host 'Choice'
             if ($c -match '^p') { Invoke-PrintNow }
+            elseif ($c -match '^t') { Invoke-PrintNow -Recap }
             elseif ($c -match '^u') { Update-FromGitHub }
             elseif ($c -match '^k') { Install-Report }
             elseif ($c -match '^r') { Uninstall-Report }
