@@ -87,12 +87,15 @@ function New-ReportSlip($report, [datetime]$day) {
         $footer = @('*** PERFECT DAY ***')
     } else {
         foreach ($g in $games) {
-            # "[ ] " box to tick off; wrapped lines line up under the time.
-            $head = @(Split-Lines ("{0}  {1}" -f (Format-Time $g.time), $g.name) $Width '    ')
-            $head[0] = '[ ] ' + $head[0].Substring(4)
-            $lines += $head
-            if ($g.reason) { $lines += Split-Lines $g.reason $Width '    ' }
-            if ($g.by)     { $lines += Split-Lines ("Off by " + $g.by) $Width '    ' }
+            # A two-line box to tick off sits left of the first two lines;
+            # Get-ReceiptBytes draws it where it sees the {BOX1}/{BOX2} marks.
+            $block = @(Split-Lines ("{0}  {1}" -f (Format-Time $g.time), $g.name) $Width '     ')
+            if ($g.reason) { $block += Split-Lines $g.reason $Width '     ' }
+            if ($g.by)     { $block += Split-Lines ("Off by " + $g.by) $Width '     ' }
+            if ($block.Count -lt 2) { $block += '' }
+            $block[0] = '{BOX1}' + $block[0].Substring(5)
+            $block[1] = '{BOX2}' + $block[1].TrimStart()
+            $lines += $block
             $lines += ''
         }
         $noun = if ($games.Count -eq 1) { 'game' } else { 'games' }
@@ -180,7 +183,7 @@ public static class GamesRawPrinter {
 function Get-ReceiptBytes($slip) {
     $b = New-Object System.Collections.Generic.List[byte]
     $text = { param($t) $b.AddRange([Text.Encoding]::ASCII.GetBytes((ConvertTo-Plain $t) + "`n")) }
-    $b.AddRange([byte[]](0x1B,0x40))                      # reset
+    $b.AddRange([byte[]](0x1B,0x40,0x1B,0x74,0x00))       # reset, code page 437 (box lines)
     $b.AddRange([byte[]](0x1B,0x61,0x01,0x1B,0x45,0x01))  # centre, bold
     & $text $Border
     $b.AddRange([byte[]](0x1B,0x64,0x01))                 # feed 1
@@ -192,7 +195,17 @@ function Get-ReceiptBytes($slip) {
     & $text $Border
     $b.AddRange([byte[]](0x1B,0x45,0x00,0x1B,0x61,0x00))  # bold off, left
     $b.AddRange([byte[]](0x1B,0x64,0x01))
-    foreach ($l in $slip.Lines) { & $text $l }
+    foreach ($l in $slip.Lines) {
+        if ($l.StartsWith('{BOX1}')) {
+            # Line spacing = font height (24 dots) so the box's two halves join up.
+            $b.AddRange([byte[]](0x1B,0x33,24,0xDA,0xC4,0xC4,0xBF,0x20))   # top of box
+            & $text $l.Substring(6)
+        } elseif ($l.StartsWith('{BOX2}')) {
+            $b.AddRange([byte[]](0xC0,0xC4,0xC4,0xD9,0x20))                # bottom of box
+            & $text $l.Substring(6)
+            $b.AddRange([byte[]](0x1B,0x32))                               # normal spacing
+        } else { & $text $l }
+    }
     $b.AddRange([byte[]](0x1B,0x61,0x01,0x1B,0x45,0x01))  # centre, bold
     & $text $Border
     foreach ($f in $slip.Footer) { & $text $f }
