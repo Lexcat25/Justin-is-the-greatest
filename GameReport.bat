@@ -180,11 +180,154 @@ public static class GamesRawPrinter {
 }
 "@
 
+# Gattitown logo, 1-bit raster for ESC/POS (GS v 0): 1 = black, rows of $LogoBytesPerRow bytes.
+$LogoBytesPerRow = 60
+$LogoRows = 159
+$LogoB64 = @'
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAH/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+Af/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///AAAAAAAAP//w
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///gAAAAAAAf//wAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/gAH///wAAAAAAAf//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAP//gAP///4AAAAAAA///gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAf//gAf///8AAAAAAB///gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAf//gA
+//j/+AAAAAAB///gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/4AAAf//gA/+Af+AAAAAAD///g
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//4AAA///gB/4AP/AAAAAAD///gAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//4AAA///gB/4AH/AAAAAAH/j/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAH//4AAB///gB/wAH/AAAAAAP/D/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAH//4AAB/5/wD/gAD/AAAAAAP/D/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//8AAB/x/wD
+/gAD/gAAAAAf+D/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//8AAD/h/wD/gAD/gAAAAA/8D/g
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//8AAD/h/wD/gAD/gAAAAB/8D/AAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/f8AAH/B/wD/gAD/gAAAAD/4D/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAA/8AAAAAAAAAf8P8AAH/A/wD/gAD/gAAAAH/wD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//AAAAA
+AAAAf8P8AAP/A/wD/wAH/AAAAAP/gD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//wAAAAAAAA/8P+AAf+A/wD
+/wAH/AAAAA//gD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///4AAAAAAAA/4P+AA/+A/wD/4AP/AAAAD//AH//
+4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///8AAAAAAAA/4P+AA/8A////8Af/AAAAf/+AH//4AAP//gAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAD///+AAAAAAAB/wP+AB/4A/////D//AAAB//8AH//4AB///8AAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAH////AAAAAAAB/wH+AD/4A////////AAAD//wAH//4AH////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf4H/8//AAAA
+AAAD/wH+B//wA////////AAAD//gAH//4A/////4A8AAAAAAAAAAAAAAAAAAAAAAAAAAf////gH/gAAAAAAH/gH////gA///
+/////AAAD//AAH//4D/////+A/8AAAAAAAAAAAAAAAAAAAAAAAAD/////AD/gAAAAAAP/gH////AA////////AAAD/8AAH//
+4P//////A//4AAAAAAAAAAAAAAAAAAAAAAAP////+AD/gAAAAAAP/AH///+AA/////+H/AAAD/wAAD//4f//////w///gAAA
+AAAAAAAAAAAAAAAAAAB/////8AB/gAAAAAAf+AH///8AA///+AAD/AAAD/AAAAA/4///4f//4////gAAAAAAAAAAAAAAAAAA
+AAH/////8AB/gAAAAAB/+AH///4AA/3/gAAD/AAAH/AAAAA/z//4AAf/9/////gAAAAAAAAAAAAAAAAAAAP/////4AB/wAAA
+AAD/8AH///wAAAD/gAAD/AAAH//wAH1////AAAH////////AAAAAAAAAAAAAAAAAAA//////4AB/wAAAAAH/4AD///gAAAD/
+zwAD/AAAH//wAP////8AHwB////////8AAAAAAAAAAAAAAAAAB///gH/4AB/gAf/gAf/wAD//+AAAB///wAD/AAAH//wAP//
+//wAf+Af////////4AAAAAAAAAAAAAAAAD//wAAfxgD/gP//+B//gADwf8AAAf///wAD/AAAH//gAP////gB//AP//j/////
+/4AAAAAAAAAAAAAAAH/+AAADxwD/h////z//AAAAf8fAAf///wAD/AB8H//gAP///+AD//gD//AD//////8AAAAAAAAAAAAA
+AP/4AAAAz4P/n//////+AAAAf//AAf///wAD/AP/n//gAP///8AH//wB//AAH//////wAAAAAAAAAAAAAf/gH/AAD///////
+///8AAA////AAf///wAD/A/////gAP///4AH//wA//4AAf//////AAAAAAAAAAAAA//AP/gAD//////////wAAB////AAf//
+/wAD/B/////gAP///wAP//4A///AAAf//////AAAAAAAAAAAB/8Af/wAD//////////wAAB////AAf///wAD/D/////gAP//
+/gAP//4Af//AAAH///////AAAAAAAAAAD/4Af/4AB///////////8AB////AAf///wAD/H/////gAP///AAf//4AP//AAAH/
+///////AAAAAAAAAD/wA//4AA/////gAf///8AB////AAf///wAD/P/////gAP///AAf//4AP//AADH////////8AAAAAAAA
+H/wA//8AAf///4AAD///8AB////AAf///wAD///////gAP//+AAf//4AH//gAD//8P//////4AAAAAAAH/gA//8AAf///gAA
+A///8AB////AAf///wAD///////gAP//8AA///4AH//gAD//4P///////4AAAAAAH/AA//8AAP//+A+AAf//8AB////AAf//
+/4AD///////AAf//8AA///4AH//gAD//4P////////4AAAAAP+AA//+AAP//4H/AAP//8AB////gAf///4AD///H///AAf//
+8AA///4AH//gAD//wH/gf//////gAAAAP+AA//+AAP//wf/gAP//8AA////gAP///4AD//8B///AAf//4AA///4AD//gAD//
+gH/gA///////AAAAP+AA//+AAH//gf/wAH//+AA////gAP///4AD//8B///AAf//4AB///wAD//gAD//gH/gAB///////AAA
+f8AA//+AAH//A//wAH//+AA////gAP///4AD//4A///AAf//4AB///wAD//wAD//AH/+AA///////4AAf8AA//+AAH/+Af/4
+AD//+AA////gAP///4AD//4A///AAf//wAB///wAD//wAB/+AH//gA8P//////AAf8AA///AAD/+AP/4AD//+AA////gAP//
+/4AD//4A///AAf//wAB///wAD//wAB/+AD//g/4Af/////wAf8AA///AAD/8AH/4AD//+AA////gAP///4AD//4B///AAf//
+wAB///wAD//wAB/8AD//h/4AAf////8Af4AAf//AAD/8AH/4AD//+AA////gAP///4AD//8B///AAf//wAB///wAD//wAB/4
+AD//D//gAB////+Af4AAf//AAD/8AD/8AB//+AAf///gAP///4AD//+H///AAf//wAD///wAD//4AB/4AD//D//4AB/////A
+f4AAf//AAD/8AD/8AB///AAf///gAP///4AD///////AAf//wAD///gAD//4AB/wAB/+H//4AB/////gf8AAf//AAD/8AD/8
+AB///AAf///gAP///4AD//////+AA///wAD///gAD//4AB/gAB/+P//4AD/gP//wf8AAf//gAD/8AD/8AB///AAf///gAP//
+/4AD//////+AA///wAD///gAD//4AA/gAB/8P//wAD4AA//wf8AAP//gAH/8AH/8AB///AAf///gAP///4AD//////+AA///
+wAD///gAH//4AA/AAB/8f//wADgAAP/4f8AAP//gAH/+AH/+AA///AAf///gAP///4AD//////+AA///wAD///gAH//8AA+A
+AA/4f//gAGAAAD/4f8AAP//gAH//AP/8AA///AAf///gAP///4AD//////+AA///wAD///AAH//8AA8IAA/w///gAAD8AB/8
+f+AAP//gAP//w//AAA///AAP///gAH///4AD//////+AA///wAH///AAP//8AA8YAA/x///gAAP+AA/8P+AAH//gAP////4A
+AA///gAP///gAH///4AD//////+AA/8/4AH///AAP//8AA4cAA/h///AAA//AAf+P/AAH//gAP////gCAA///gAP///wAH//
+/4AD//////+AA/4/4AH///AAP//8AAQ8AA/j///AAD//gAf+P/AAH//gAf///+AfAAf//gAP///wAH/H/4AD//////+AA/4/
+4AH//+AAf//8AAR8AAfD//+AAH//gAf+H/gAD//gA////4D/AAf//gAP///wAH/H/4AD//////+AA/w/8AH//+AA///+AAB8
+AAfH//+AAP//gAP+H/wAD//gA////gH/AAf//gAP///wAH/H/4AD//////+AA/x/8AH//+AA///+AAD+AAeP//+AAf//gAP+
+H/4AB//AB////Af/AAf//gAP/H/wAH+H/4AD//////+AA/h/+AH//8AB///+AAH+AAcP//8AA///AAP+D/8AB//AH///8A//
+gAP//gAP/H/wAH+P/4AD//////+AAfD//AD//8AD///+AAH+AAMf//8AA///AAf+D/+AA/8AP///4A//gAP//gAH/H/wAD8P
+/4AD//////+AAMH//AD//4AH///+AAP+AAIf//4AB///AAf+B//gAPwAf///wB//gAP//wAH+H/wAD8P/4AD//////+AAAP/
+/gD//4AP////AAf/AAA///4AB//+AAf+A//4AAAB////wB//gAP//wAH+P/4ABwf/4AAB//////AAAP//wB//wAf////AAf/
+AAB///wAD//+AAf+Af/4AAAH////gB//gAP//wAH+P/4AAA/wAAAB//////gAA///4A//gA/////AA//AAB///wAD//+AA/+
+Af/gAAA/////gB//wAH//wAD8P/4AAA/wAAAB//////wAB///+Af/AD/////AB//AAD///wAH//8AA/8Af/B8Af/////AB//
+wAH//wAB4f/8AAB/wAA////////8AP////gH8AH/////AB//gAD///gAH//8AB/8A/+D////////AB//wAH//4AAAf/+AAH/
+//////////////////4AAA//////AD//gAH///gAH//4AB/8B/8P////////AB//wAD//4AAA///AAP/////////////////
+///AAD//////gD//gAP///AAP//4AB/4B/4f///////+AA//wADz/8AAB///wB//////////////////////////////gH//
+gAP///AAP//wAD/4D/w////////+AA//gABh/8AAD///////////////////////////////////gP//wAf///AAf//wAD/4
+D/g////////+AAf/gAAB/+AAH///////////////////////////////////gP//wAf//+AAf//wAH/wH/h////////+AAP/
+AAAD//AAf///////////////////////////////////gf//wA///+AAf//gAH/wH/B/////////AAH+MAAD//4H////////
+////////////////////////////w///wA///8AA///gAP/wH/B/////gAf/AAB4OAAH////////////////////////////
+////////////w///4B///8AA///AAP/gH/B////AAAD/AAAAfAAf////////////////////////////////////////x///
+4D///4AB///AAP/gH+A//+AAAAB/gAAA/wA/////////////////////////////////////////////4D///4AB///AAf/A
+H+A/+AAAAAA/gAAB/8H/////////////////////////////////////////////8H///4AD//+AAf/AH+AGAAAAAAAfwAAD
+////////////////////////////////////////////////8H///wAD//+AA/+AP+AAAAAAAAAP4AAH////////////////
+////////////////////////////////8P///wAD//8AA/+AP+AAAAAAAAAH8AAf////////////////////////////////
+////////////////8f///gAH//8AA/+AP+AAAAAAAAAD/AD/////////////////////////////////////////////////
+/////gAH//8AB/8AH+AAAAAAAAAD///////////////////////////////////////////////////////+PgAH//4AB/8A
+H/AAAAAAAAAB///////////////////////////////////////////////////////+AAAP//4AD/4AH/AAAAAAAAAB////
+///////////////////////////////////////////////////+AAAP//wAD/4AH/AAAAAAAAAB////////////////////
+////////////////////////////////////wAAf//wAD/4AH/gAAAAAAAAA////////////////////////////////////
+/////////////////////AAP//wAH/wAD/gAAAAAAAAA////////////////////////////////////////////////////
+/////+AB//gAH/wAD/wAAAAAAAAA//////////////////////////////////////////////////////////4Af/gAP/8A
+D/4AAAAAA/4A///////////////////////////////////////////////////////////gfPAAP//wB/8AAAAA//+A////
+///////////////////////////////////////////////////////+/AAAP//wB//AAAB////A////////////////////
+//wf/wP/g/A+AH+H////////////////////////+AAAf//gA//wAD/////A/////////////////////+AD/wH/A/A+AD4A
+/////////////////////////wAAf//gA//+D//////A/////////////////////8AB/wH/AeA+ADwA////////////////
+//////////AAf//AAf/8H//////g/////////////////////4AA/gH/AeA+ADgA//////////////////////////8AA//A
+AP/wP//////g/////////////////////wAA/gD/AeA+DHgB///////////////////////////4Af/AAP/gf//////g////
+/////////////////wPg/gD/AMA+D/A9//////wH////////////////////g/+AAP/Af//////g/////////////gf/////
+/gf3/AB/AMAeD/A///////wAf/////////////////////+AAP+Af//////g///////////+/gP//////g///BB+AEAeAHgP
+//////wAP/////////////////////8AAP+A///////A//////////8A/gP//+H//g+AODA+AAAeAHgD//8H//wAH8D/////
+//////////////8AAf8A///////B/////////+AB/AH//8D//g8AODg+CAQeAHwB//4D//wQH4D///////////////////8A
+Af8A///////B////////+YAB/AH//4B//g8AODg+CAQeAH4A//4D//gcH4D/B/////////////////4AAf8A//////+D////
+///+AYAB/AD//4B//g8AMAAeCAQeD/+Af/4D//g8HwD/AH////////////////4AAf8Af/////8D///////AA4AD/AD//4B/
+/gfwcAAeDA4eD//gf/4D//g8HgB/AB////////////////wAAf8Af/////8H//////8AA8cD+DB//8D//wPgcAAcHA4OD/vg
+f/8D//gAHgB+AA4P//////////////wAAf8Af/////4P/////4eAA/8H+DB//+D//wHAcAAMHh4OAHDgf/+H//gAHAB+AA4A
+f/////////////gAAf8AP/////gP/////weAB/4H+Dg//////4AA4P4MHh4OAHAA//////gAPBB+DgYAD/////////////gA
+Af+AH/////Af////DwOOB/4P+Dg//////8AB4P4EHj4OAGAA//////gAeBh+DgYAGD//////////H/gAAP+AH////+A////g
+B4P+D/4P8AAf/////+AD4P8MPz8OAHAB//////gx+Dg+DgfAGD3/////////APAAAP/AD////4D///8AA4P+D/wP8AAf////
+//gP//////////wH//////A/8Dg+AA/AGDgf/////wOeAAAAAP/AA////AH///8AAYP8D/wf8AAP////////////////////
+//////B/4AA8AA/B8DgB/////7keAAAAAP/gAP//8AP///+AAYP8H/gf8A4H//////////////////////////B/4AA8AB/B
+8HgA/////7keAAAAAH/4AD/+AA////+DwYH8H/g4cH8H//////////////////////////B/wAAcAH+D8HgA/P///7geAAAA
+AH/8AAAAAD////+DwcH4H/gAYP8P//////////////////////////h/weAcAP+D8HAB8B///7KeAAAAAD//AAAAAP////+B
+wcH4P/AAIP//////////////////////////////gfwcEH+D8HB54Af//778AAAAAB//wAAAB//////BAcHwIHAAI///////
+////////////////////////8/wcEH+D4HB/wAP////8AAAAAB//+AAAf//////AAcHwAGAB////////////////////////
+//////////wYOD8D4PAfwAP////8AAAAAA///8A////////AA8DwAGB///////////////////////////////////+YOD8H
+4OADgcf////8AAAAAAf////////////AD+DgAH/////////////////////////////////////8OB8H4OADge/////4AAAA
+AAP////////////gf+DgB////////////////////////////////////////B8HwOADwP/////4AAAAAAH////////////g
+/+Dg/////////////////////////////////////////98HweCHwD/////4AAAAAAB////////////g/+D/////////////
+//////////////////////////////8PwcD/4B/////4AAAAAAAf///////////g//H/////////////////////////////
+///////////////vwcD/8A/////wAAAAAAAH///////////gf///////////////////////////////////////////////
+wcAf/A/////wAAAAAAAB///////////wf///////////////////////////////////////////////+8AHPg/////wAAAA
+AAAAP//////////wf////////////////////////////////////////////////8AOHg/////wAAAAAAAAAf//////////
+//////////////////////////////////////////////////gOBA/////gAAAAAAAAAAH/////////////////////////
+//////////////////////////////////+OAA/////gAAAAAAAAAAD/////////////////////////////////////////
+////////////////////AB/////gAAAAAAAAAAD/////////////////////////////////////////////////////////
+////gB/////gAAAAAAAAAAB/////////////////////////////////////////////////////////////4H/////gAAAA
+AAAAAAB////////////////////////////4AAAAAAAAAAP////////////////////////////AAAAAAAAAAAB/////////
+////////////////4AAAAAAAAAAAAAAAAP/////////////////////////AAAAAAAAAAAA///////////////////////wA
+AAAAAAAAAAAAAAAAAAAH//////////////////////+AAAAAAAAAAAA/////////////////////8AAAAAAAAAAAAAAAAAAA
+AAAAAP////////////////////+AAAAAAAAAAAAf///////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////
+//////////8AAAAAAAAAAAAf/////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/////////////////8AAAAA
+AAAAAAAP////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH////////////////4AAAAAAAAAAAAH////////
+///////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH///////////////4AAAAAAAAAAAAD//////////////gAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////wAAAAAAAAAAAAD/////////////gAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAD/////////////gAAAAAAAAAAAAB////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//
+//////////AAAAAAAAAAAAAA///////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////+AAAAAA
+AAAAAAAAf/////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/////////8AAAAAAAAAAAAAAP///////
+/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH////////4AAAAAAAAAAAAAAH///////4AAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///////wAAAAAAAAAAAAAAB//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAA///////AAAAAAAAAAAAAAAA//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAB/////+AAAAAAAAAAAAAAAAP////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////4AAAAAAA
+AAAAAAAAAD///4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///AAAAAAAAAAAAAAAAAAf/8AAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/4AAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+'@
+
 function Get-ReceiptBytes($slip) {
     $b = New-Object System.Collections.Generic.List[byte]
     $text = { param($t) $b.AddRange([Text.Encoding]::ASCII.GetBytes((ConvertTo-Plain $t) + "`n")) }
     $b.AddRange([byte[]](0x1B,0x40,0x1B,0x74,0x00))       # reset, code page 437 (box lines)
     $b.AddRange([byte[]](0x1B,0x61,0x01,0x1B,0x45,0x01))  # centre, bold
+    $logo = [Convert]::FromBase64String(($LogoB64 -replace '\s', ''))
+    $b.AddRange([byte[]](0x1D,0x76,0x30,0x00,($LogoBytesPerRow % 256),[Math]::Floor($LogoBytesPerRow / 256),($LogoRows % 256),[Math]::Floor($LogoRows / 256)))
+    $b.AddRange($logo)                                     # GS v 0: logo picture
+    $b.AddRange([byte[]](0x1B,0x64,0x01))
     & $text $Border
     $b.AddRange([byte[]](0x1B,0x64,0x01))                 # feed 1
     $b.AddRange([byte[]](0x1D,0x21,0x11,0x1D,0x42,0x01))  # double size, white on black

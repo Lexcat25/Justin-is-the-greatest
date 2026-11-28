@@ -27,7 +27,7 @@ Double-click **Remove Emma GOAT printer** on the desktop. Running `EmmaGOAT.bat`
 
 `GameReport.bat` is separate from Emma and changes nothing about it. Every day at **8:00 AM** the Epson
 receipt printer lists the games switched off **yesterday**: time, game, reason and who turned it off.
-Each game gets a square box (drawn with box lines, two rows tall) to tick off as it's fixed, inside a `*=*=` border with a daily one-liner at the bottom.
+The Gattitown logo prints at the top. Each game gets a square box (drawn with box lines, two rows tall) to tick off as it's fixed, inside a `*=*=` border with a daily one-liner at the bottom.
 
 ## Set up
 1. Download [`GameReport.bat`](GameReport.bat) and double-click it (**More info → Run anyway** if Windows asks).
