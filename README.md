@@ -22,3 +22,20 @@ Double-click **Remove Emma GOAT printer** on the desktop. Running `EmmaGOAT.bat`
 - Files: `%LOCALAPPDATA%\EmmaGOAT\` (a copy of the script + `log.txt`). Task Scheduler entry: `EmmaIsTheGOAT`.
 - To change the message or time, edit `$Message` / `$PrintAt` at the top of the PowerShell part, then run it again.
 - If the POS software holds the printer open, the 11:00 print can wait in the queue or fail. `log.txt` will show which.
+
+# Games turned off report
+
+`GameReport.bat` is separate from Emma and changes nothing about it. Every day at **8:00 AM** the Epson
+receipt printer lists the games switched off **yesterday**: time, game, reason and who turned it off.
+
+## Set up
+1. Download [`GameReport.bat`](GameReport.bat) and double-click it (**More info → Run anyway** if Windows asks).
+2. Type the report web address, then paste the **read key**. Both are stored only on this PC (the key encrypted for this Windows user).
+3. Say `y` to print it now.
+
+Print it again any time with **Print games turned off** on the desktop. Run the file again to update, change the key (**U**) or remove (**R**).
+
+## If the report is late
+It checks every 5 minutes. After 30 minutes it prints **NO GAME REPORT** (that does *not* mean no games are off),
+keeps checking until noon, and prints the list if it arrives. The PC must be on and signed in (locked is fine).
+Log: `%LOCALAPPDATA%\GattiGames\log.txt`. Task Scheduler entry: `GattiGamesReport`.
