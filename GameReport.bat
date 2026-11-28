@@ -64,26 +64,45 @@ function Format-Day([datetime]$day) {
     return $day.ToString('ddd M/d', [Globalization.CultureInfo]::InvariantCulture).ToUpper()
 }
 
-# Each slip is a title plus plain text lines.
+# A slip is a headline, a date, plain text lines and a footer.
+$Border = ('*=' * [Math]::Ceiling($Width / 2)).Substring(0, $Width)
+$Cheers = @(
+    'Fix it and they will play.',
+    'Every token counts.',
+    'Lights on, tickets out.',
+    'Go get em, tech.',
+    'A fixed game is a happy game.',
+    'Coffee first. Then the claw machines.',
+    'No game left behind.'
+)
+
+function Get-Cheer([datetime]$day) { return $Cheers[$day.DayOfYear % $Cheers.Count] }
+
 function New-ReportSlip($report, [datetime]$day) {
     $lines = @()
     $games = @($report.games)
     if ($games.Count -eq 0) {
-        $lines += 'No games turned off yesterday.'
+        $lines += Split-Lines 'No games turned off yesterday!' $Width ''
+        $lines += Split-Lines 'Enjoy the quiet morning.' $Width ''
+        $footer = @('*** PERFECT DAY ***')
     } else {
         foreach ($g in $games) {
-            $lines += Split-Lines ("{0}  {1}" -f (Format-Time $g.time), $g.name) $Width ''
-            if ($g.reason) { $lines += Split-Lines $g.reason $Width '  ' }
-            if ($g.by)     { $lines += Split-Lines ("Turned off by " + $g.by) $Width '  ' }
+            # "[ ] " box to tick off; wrapped lines line up under the time.
+            $head = @(Split-Lines ("{0}  {1}" -f (Format-Time $g.time), $g.name) $Width '    ')
+            $head[0] = '[ ] ' + $head[0].Substring(4)
+            $lines += $head
+            if ($g.reason) { $lines += Split-Lines $g.reason $Width '    ' }
+            if ($g.by)     { $lines += Split-Lines ("Off by " + $g.by) $Width '    ' }
             $lines += ''
         }
-        $lines += "Total: $($games.Count)"
+        $noun = if ($games.Count -eq 1) { 'game' } else { 'games' }
+        $footer = @("$($games.Count) $noun to fix", (Get-Cheer $day))
     }
-    return @{ Title = @('GAMES TURNED OFF', (Format-Day $day)); Lines = $lines }
+    return @{ Title = 'GAMES TURNED OFF'; Day = (Format-Day $day); Lines = $lines; Footer = $footer }
 }
 
 function New-NoticeSlip([string]$headline, [string]$detail, [datetime]$day) {
-    return @{ Title = @($headline, (Format-Day $day)); Lines = @(Split-Lines $detail $Width '') }
+    return @{ Title = $headline; Day = (Format-Day $day); Lines = @(Split-Lines $detail $Width ''); Footer = @() }
 }
 
 # ---- fetching -----------------------------------------------------------
@@ -160,13 +179,24 @@ public static class GamesRawPrinter {
 
 function Get-ReceiptBytes($slip) {
     $b = New-Object System.Collections.Generic.List[byte]
+    $text = { param($t) $b.AddRange([Text.Encoding]::ASCII.GetBytes((ConvertTo-Plain $t) + "`n")) }
     $b.AddRange([byte[]](0x1B,0x40))                      # reset
     $b.AddRange([byte[]](0x1B,0x61,0x01,0x1B,0x45,0x01))  # centre, bold
-    $b.AddRange([byte[]](0x1D,0x21,0x01))                 # double height
-    foreach ($t in $slip.Title) { $b.AddRange([Text.Encoding]::ASCII.GetBytes($t + "`n")) }
-    $b.AddRange([byte[]](0x1D,0x21,0x00,0x1B,0x45,0x00,0x1B,0x61,0x00))  # normal, left
-    $b.AddRange([Text.Encoding]::ASCII.GetBytes(("-" * $Width) + "`n"))
-    foreach ($l in $slip.Lines) { $b.AddRange([Text.Encoding]::ASCII.GetBytes($l + "`n")) }
+    & $text $Border
+    $b.AddRange([byte[]](0x1B,0x64,0x01))                 # feed 1
+    $b.AddRange([byte[]](0x1D,0x21,0x11,0x1D,0x42,0x01))  # double size, white on black
+    & $text (" " + $slip.Title + " ")
+    $b.AddRange([byte[]](0x1D,0x42,0x00,0x1D,0x21,0x01))  # normal colours, double height
+    & $text $slip.Day
+    $b.AddRange([byte[]](0x1D,0x21,0x00))                 # normal size
+    & $text $Border
+    $b.AddRange([byte[]](0x1B,0x45,0x00,0x1B,0x61,0x00))  # bold off, left
+    $b.AddRange([byte[]](0x1B,0x64,0x01))
+    foreach ($l in $slip.Lines) { & $text $l }
+    $b.AddRange([byte[]](0x1B,0x61,0x01,0x1B,0x45,0x01))  # centre, bold
+    & $text $Border
+    foreach ($f in $slip.Footer) { & $text $f }
+    if ($slip.Footer.Count) { & $text $Border }
     $b.AddRange([byte[]](0x1B,0x64,0x05,0x1D,0x56,0x42,0x00))  # feed, cut
     return ,$b.ToArray()
 }
@@ -177,7 +207,7 @@ function Send-Slip($slip) {
     try {
         if (-not ('GamesRawPrinter' -as [type])) { Add-Type -TypeDefinition $RawPrinterCode }
         [GamesRawPrinter]::Send($printer, (Get-ReceiptBytes $slip))
-        Write-Log "Printed '$($slip.Title -join ' ')' on '$printer'."
+        Write-Log "Printed '$($slip.Title) $($slip.Day)' on '$printer'."
         Write-Host "Sent to receipt printer: $printer"
         return $true
     } catch {
@@ -255,7 +285,16 @@ function Read-Settings {
 function Install-Report {
     New-Item -ItemType Directory -Force -Path $AppDir | Out-Null
     [IO.File]::WriteAllText($AppFile, [IO.File]::ReadAllText($env:GAMES_SELF))
-    Read-Settings
+    $keep = $false
+    if (Test-Path $Config) {
+        try {
+            $state = (Get-Report (Get-Settings) ((Get-Date).Date.AddDays(-1))).Status
+            if ($state -eq 'ok' -or $state -eq 'missing') {
+                $keep = (Read-Host 'Keep the saved web address and key? (y/n)') -match '^y'
+            }
+        } catch { }
+    }
+    if (-not $keep) { Read-Settings }
 
     $action   = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$AppFile`" daily"
     $trigger  = New-ScheduledTaskTrigger -Daily -At $PrintAt
